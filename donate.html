@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NimFresh - Donate Food</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Layout: ensure header filter is right-aligned like stock page */
+        .section-header { display:flex; align-items:center; gap:16px; }
+        .section-header .filter-tabs { margin-left: auto; display:flex; align-items:center; }
+
+        /* Compact dropdown filter styles (matching stock page visual language) */
+        .filter-dropdown { position: relative; display: inline-block; }
+        .filter-toggle { background: #f4fff6; border: 1px solid #d6edd6; padding: 8px 12px; border-radius: 22px; display: inline-flex; align-items: center; gap:10px; cursor: pointer; font-weight:700; color:#114b22 }
+        .filter-toggle i { color: #0b6b2f; font-size:1rem }
+        .filter-toggle .filter-toggle-label { font-size:0.95rem; color:#0b6b2f }
+        .filter-toggle .toggle-caret { color:#0b6b2f; margin-left:4px }
+        .filter-menu { position: absolute; top: calc(100% + 8px); right: 0; left: auto; background: white; border: 1px solid #e6e6e6; border-radius: 10px; box-shadow: 0 14px 40px rgba(0,0,0,0.10); padding: 8px; display: flex; flex-direction: column; gap:6px; min-width: 220px; z-index: 1000; }
+        .filter-menu[aria-hidden="true"] { display: none; }
+        .filter-option { background: transparent; border: none; text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight:600; display:flex; align-items:center; justify-content:space-between; }
+        .filter-option:hover { background: #f6fbf6; }
+        .filter-option.active { background: #e9f6ea; color: #155724; }
+        .filter-option.active::after { content: '✓'; color: #2e7d32; font-weight:800; }
+
+        /* Responsive: stack header and make filter full-width on small screens */
+        @media (max-width: 600px) {
+            .section-header { flex-direction: column; align-items: flex-start; gap:10px; }
+            .section-header .filter-tabs { width:100%; margin-left:0; }
+            .filter-dropdown { width:100%; }
+            .filter-toggle { width:100%; justify-content:space-between; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Floating Food Background Elements -->
+    <div class="floating-food carrot"><i class="fas fa-carrot"></i></div>
+    <div class="floating-food apple"><i class="fas fa-apple-alt"></i></div>
+    <div class="floating-food cheese"><i class="fas fa-cheese"></i></div>
+    <div class="floating-food fish"><i class="fas fa-fish"></i></div>
+    <div class="floating-food bread"><i class="fas fa-bread-slice"></i></div>
+    <div class="floating-food leaf"><i class="fas fa-leaf"></i></div>
+    <div class="floating-food egg"><i class="fas fa-egg"></i></div>
+    <div class="floating-food milk"><i class="fas fa-wine-bottle"></i></div>
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="Logo.png" alt="NimFresh Logo" class="logo">
+                <div class="logo-text">
+                    <h1>NimFresh</h1>
+                    <p>Share Food, Spread Happiness</p>
+                </div>
+            </div>
+            <div class="user-welcome">
+                <span class="welcome-text" id="welcome-text">Welcome, User</span>
+                <div class="status-indicator">
+                    <div class="status-dot connected"></div>
+                    <span>Device Connected</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Quote Section -->
+    <section class="quote-section">
+        <div class="quote-container">
+            <i class="fas fa-quote-left"></i>
+            <p class="quote-text">"A little sharing can fill many hearts with happiness, A small donation can turn someone's hunger into satisfaction."</p>
+            <i class="fas fa-quote-right"></i>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- Donation Stats -->
+        <section class="stats-section">
+            <div class="stat-card fresh">
+                <div class="stat-icon">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>12</h3>
+                    <p>Donations Made</p>
+                </div>
+                <div class="stat-wave"></div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>45</h3>
+                    <p>Meals Provided</p>
+                </div>
+                <div class="stat-wave"></div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>8</h3>
+                    <p>Families Helped</p>
+                </div>
+                <div class="stat-wave"></div>
+            </div>
+            <div class="stat-card sensor">
+                <div class="stat-icon">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>28kg</h3>
+                    <p>Food Saved</p>
+                    <div class="sensor-status-small">From Waste</div>
+                </div>
+                <div class="stat-wave"></div>
+            </div>
+        </section>
+
+        <!-- Quick Donation Actions -->
+        <section class="quick-actions">
+            <h2>Quick Donation</h2>
+            <div class="action-grid">
+                <a href="#" class="action-card scan" id="donate-expiring">
+                    <i class="fas fa-clock"></i>
+                    <span>Donate Expiring Soon</span>
+                </a>
+                <a href="#" class="action-card stock" id="donate-surplus">
+                    <i class="fas fa-box-open"></i>
+                    <span>Donate Surplus</span>
+                </a>
+                <a href="#" class="action-card donate" id="schedule-pickup">
+                    <i class="fas fa-truck"></i>
+                    <span>Schedule Pickup</span>
+                </a>
+                <a href="#" class="action-card profile" id="donation-history">
+                    <i class="fas fa-history"></i>
+                    <span>Donation History</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Available for Donation Section -->
+        <section class="food-section">
+            <div class="section-header">
+                <h2>Food Available for Donation</h2>
+                <div class="filter-tabs">
+                        <div class="filter-dropdown">
+                            <button id="donateFilterToggle" class="filter-toggle" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-filter"></i>
+                                <span class="filter-toggle-label">All Items</span>
+                                <i class="fas fa-caret-down toggle-caret"></i>
+                            </button>
+                            <div id="donateFilterMenu" class="filter-menu" role="menu" aria-hidden="true">
+                                <button class="filter-option" data-filter="all" role="menuitem">All Items</button>
+                                <button class="filter-option" data-filter="expiring" role="menuitem">Expiring Soon</button>
+                                <button class="filter-option" data-filter="surplus" role="menuitem">Surplus</button>
+                            </div>
+                        </div>
+                </div>
+            </div>
+
+            <div class="food-items-container" id="donation-items-container">
+                <!-- Donation items will be loaded by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Nearby Organizations -->
+        <section class="food-section">
+            <div class="section-header">
+                <h2>Nearby Food Banks & Organizations</h2>
+            </div>
+
+            <div class="organization-list">
+                <div class="organization-card">
+                    <div class="org-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <div class="org-details">
+                        <h3>Community Food Bank</h3>
+                        <p class="org-address"><i class="fas fa-map-marker-alt"></i> 2.3 km away • 123 Main Street</p>
+                        <p class="org-hours"><i class="fas fa-clock"></i> Open until 8:00 PM</p>
+                        <div class="org-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                            <span>4.5 (128 reviews)</span>
+                        </div>
+                    </div>
+                    <button class="donate-now-btn">Donate Now</button>
+                </div>
+
+                <div class="organization-card">
+                    <div class="org-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="org-details">
+                        <h3>Hope Shelter Kitchen</h3>
+                        <p class="org-address"><i class="fas fa-map-marker-alt"></i> 1.8 km away • 456 Oak Avenue</p>
+                        <p class="org-hours"><i class="fas fa-clock"></i> Open until 9:00 PM</p>
+                        <div class="org-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <span>5.0 (89 reviews)</span>
+                        </div>
+                    </div>
+                    <button class="donate-now-btn">Donate Now</button>
+                </div>
+
+                <div class="organization-card">
+                    <div class="org-icon">
+                        <i class="fas fa-church"></i>
+                    </div>
+                    <div class="org-details">
+                        <h3>St. Mary's Food Pantry</h3>
+                        <p class="org-address"><i class="fas fa-map-marker-alt"></i> 3.1 km away • 789 Elm Street</p>
+                        <p class="org-hours"><i class="fas fa-clock"></i> Open until 6:00 PM</p>
+                        <div class="org-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <span>4.8 (204 reviews)</span>
+                        </div>
+                    </div>
+                    <button class="donate-now-btn">Donate Now</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Impact Stories -->
+        <section class="food-section">
+            <div class="section-header">
+                <h2>Your Impact Stories</h2>
+            </div>
+
+            <div class="impact-stories">
+                <div class="impact-card">
+                    <div class="impact-header">
+                        <div class="impact-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="impact-title">
+                            <h3>Helped a Family of Four</h3>
+                            <span class="impact-date">October 12, 2025</span>
+                        </div>
+                    </div>
+                    <p class="impact-description">
+                        Your donation of vegetables and dairy products helped the Sharma family during a difficult time. They were able to prepare nutritious meals for their children.
+                    </p>
+                    <div class="impact-stats">
+                        <span class="stat"><i class="fas fa-utensils"></i> 12 meals provided</span>
+                        <span class="stat"><i class="fas fa-smile"></i> 4 people helped</span>
+                    </div>
+                </div>
+
+                <div class="impact-card">
+                    <div class="impact-header">
+                        <div class="impact-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <div class="impact-title">
+                            <h3>Reduced Food Waste</h3>
+                            <span class="impact-date">October 8, 2025</span>
+                        </div>
+                    </div>
+                    <p class="impact-description">
+                        By donating your surplus fruits, you prevented 5kg of perfectly good food from going to waste and helped feed students at the local community college.
+                    </p>
+                    <div class="impact-stats">
+                        <span class="stat"><i class="fas fa-weight"></i> 5kg saved</span>
+                        <span class="stat"><i class="fas fa-graduation-cap"></i> 15 students fed</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="scan.html" class="nav-item">
+            <i class="fas fa-camera"></i>
+            <span>Scan</span>
+        </a>
+        <a href="stock.html" class="nav-item">
+            <i class="fas fa-boxes"></i>
+            <span>Stock</span>
+        </a>
+        <a href="donate.html" class="nav-item active">
+            <i class="fas fa-donate"></i>
+            <span>Donate</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script>
+        // Donation JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load user data
+            const userData = JSON.parse(localStorage.getItem('nimfresh-user'));
+            if (userData && userData.username) {
+                document.getElementById('welcome-text').textContent = `Welcome, ${userData.username}`;
+            }
+
+            // Sample donation items data
+            const donationItems = [
+                { id: 1, name: "Apples", icon: "fas fa-apple-alt", category: "expiring", quantity: "1kg", expiry: "2 days", status: "Expiring Soon" },
+                { id: 2, name: "Milk", icon: "fas fa-wine-bottle", category: "expiring", quantity: "500ml", expiry: "1 day", status: "Expiring Soon" },
+                { id: 3, name: "Bread", icon: "fas fa-bread-slice", category: "expiring", quantity: "2 loaves", expiry: "3 days", status: "Expiring Soon" },
+                { id: 4, name: "Carrots", icon: "fas fa-carrot", category: "surplus", quantity: "2kg", expiry: "10 days", status: "Surplus" },
+                { id: 5, name: "Rice", icon: "fas fa-weight", category: "surplus", quantity: "5kg", expiry: "30 days", status: "Surplus" },
+                { id: 6, name: "Canned Beans", icon: "fas fa-cube", category: "surplus", quantity: "4 cans", expiry: "60 days", status: "Surplus" }
+            ];
+
+            // Initialize donation items
+            renderDonationItems(donationItems);
+
+            // Filter functionality
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    
+                    // Update active button
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Filter items
+                    filterDonationItems(filter);
+                });
+            });
+
+            // Compact dropdown filter (mirrors stock page behaviour)
+            const donateFilterToggle = document.getElementById('donateFilterToggle');
+            const donateFilterMenu = document.getElementById('donateFilterMenu');
+            if (donateFilterToggle && donateFilterMenu) {
+                donateFilterMenu.setAttribute('aria-hidden', 'true');
+                donateFilterToggle.addEventListener('click', function(e) {
+                    const open = donateFilterMenu.getAttribute('aria-hidden') === 'true';
+                    donateFilterMenu.setAttribute('aria-hidden', String(!open));
+                    donateFilterToggle.setAttribute('aria-expanded', String(open));
+                });
+
+                const donateOptions = Array.from(donateFilterMenu.querySelectorAll('.filter-option'));
+                donateOptions.forEach(opt => {
+                    opt.addEventListener('click', function() {
+                        const f = this.getAttribute('data-filter');
+                        // Update toggle label
+                        const labelEl = donateFilterToggle.querySelector('.filter-toggle-label');
+                        if (labelEl) labelEl.textContent = this.textContent;
+
+                        // Mark selected option visually
+                        donateOptions.forEach(o => o.classList.remove('active'));
+                        this.classList.add('active');
+
+                        // Close menu
+                        donateFilterMenu.setAttribute('aria-hidden', 'true');
+                        donateFilterToggle.setAttribute('aria-expanded', 'false');
+
+                        // Sync legacy buttons if present
+                        const btn = document.querySelector(`.filter-btn[data-filter="${f}"]`);
+                        if (btn) { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+                        // run filter
+                        filterDonationItems(f);
+                    });
+                });
+
+                // Initialize label to currently selected (default to All Items)
+                (function initDonateFilterLabel(){
+                    const current = donateFilterMenu.querySelector('.filter-option.active') || donateFilterMenu.querySelector('[data-filter="all"]');
+                    if (current) {
+                        const labelEl = donateFilterToggle.querySelector('.filter-toggle-label');
+                        if (labelEl) labelEl.textContent = current.textContent;
+                        donateOptions.forEach(o => o.classList.remove('active'));
+                        current.classList.add('active');
+                    }
+                })();
+
+                // Close menu on outside click
+                document.addEventListener('click', function(e) {
+                    if (!donateFilterToggle.contains(e.target) && !donateFilterMenu.contains(e.target)) {
+                        donateFilterMenu.setAttribute('aria-hidden', 'true');
+                        donateFilterToggle.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            // Quick action buttons
+            document.getElementById('donate-expiring').addEventListener('click', function(e) {
+                e.preventDefault();
+                filterDonationItems('expiring');
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('[data-filter="expiring"]').classList.add('active');
+            });
+
+            document.getElementById('donate-surplus').addEventListener('click', function(e) {
+                e.preventDefault();
+                filterDonationItems('surplus');
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('[data-filter="surplus"]').classList.add('active');
+            });
+
+            // schedule-pickup and donation-history handlers are wired later with improved modals
+
+            // Donate now buttons: open basket and pre-select organization for scheduling
+            document.querySelectorAll('.donate-now-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orgName = this.closest('.organization-card').querySelector('h3').textContent;
+                    try{
+                        // remember default organization for schedule modal
+                        window._nimfresh_schedule_default_org = orgName;
+                        // open basket so user can add items; user can then click Schedule Pickup
+                        openBasket();
+                        // give user a short non-blocking notice
+                        try{ if (typeof window.showNotification === 'function'){ window.showNotification(`Selected ${orgName}. Add items to basket and schedule pickup.`, 'info'); } else { console.log(`Selected ${orgName}`); } }catch(e){}
+                    }catch(e){ console.error(e); }
+                });
+            });
+        });
+
+        // Function to render donation items
+        function renderDonationItems(items) {
+            const container = document.getElementById('donation-items-container');
+            container.innerHTML = '';
+
+            items.forEach(item => {
+                const donationItem = document.createElement('div');
+                donationItem.className = `food-item ${item.category}`;
+                donationItem.setAttribute('data-category', item.category);
+                donationItem.setAttribute('data-item-id', item.id);
+
+                donationItem.innerHTML = `
+                    <div class="item-image">
+                        <i class="${item.icon}"></i>
+                    </div>
+                    <div class="item-details">
+                        <h3>${item.name}</h3>
+                        <p class="item-status ${item.category === 'expiring' ? 'status-warning' : 'status-fresh'}">${item.status}</p>
+                        <p>Quantity: ${item.quantity} • Expires in: ${item.expiry}</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="action-btn donate-btn" data-item="${item.name}">
+                            <i class="fas fa-donate"></i>
+                            Donate
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(donationItem);
+            });
+
+                // Add event listeners to donate buttons (add item to basket)
+            document.querySelectorAll('.donate-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemName = this.getAttribute('data-item');
+                    const container = this.closest('.food-item');
+                    const iconEl = container.querySelector('.item-image i');
+                    const icon = iconEl ? iconEl.className : 'fas fa-cube';
+                    const qtyText = container.querySelector('.item-details p:nth-of-type(2)').textContent || '';
+                    const qty = (qtyText.match(/Quantity:\s*([^•]+)/)||[])[1] || '';
+                    const it = { id: container.getAttribute('data-item-id') || (Date.now()+Math.random()), name: itemName, icon, quantity: qty, status: container.querySelector('.item-status') ? container.querySelector('.item-status').textContent : '' };
+                    if (typeof window.addToDonationBasket === 'function') {
+                        window.addToDonationBasket(it);
+                    } else {
+                        // fallback: push to session storage directly
+                        try{
+                            const b = JSON.parse(sessionStorage.getItem('nimfresh-basket')||'[]');
+                            if (!b.find(x=>String(x.id)===String(it.id))){ b.push(it); sessionStorage.setItem('nimfresh-basket', JSON.stringify(b)); }
+                            try{ if (typeof window.showNotification === 'function') window.showNotification('Added to basket','success'); else console.log('Added to basket'); }catch(e){}
+                        }catch(e){ console.error(e); alert('Added to basket'); }
+                    }
+                });
+            });
+        }
+
+        // Function to filter donation items
+        function filterDonationItems(filter) {
+            const items = document.querySelectorAll('.food-item');
+            
+            items.forEach(item => {
+                if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+    <!-- Donation Basket Modal -->
+    <div id="donationBasketModal" class="df-modal" aria-hidden="true">
+        <div class="df-card">
+            <div class="df-header">
+                <h3>Your Donation Basket</h3>
+                <button id="basketClose" class="df-close">×</button>
+            </div>
+            <div class="df-body">
+                <div id="basketItems" style="display:flex;flex-direction:column;gap:10px"></div>
+                <div style="margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:space-between">
+                    <div style="color:#666">Selected items will be donated to the organization you choose when scheduling pickup.</div>
+                    <div>
+                        <button id="basketClear" class="btn btn-secondary">Clear</button>
+                        <button id="basketSchedule" class="btn btn-primary">Schedule Pickup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Pickup Modal -->
+    <div id="scheduleModal" class="df-modal" aria-hidden="true">
+        <div class="df-card">
+            <div class="df-header">
+                <h3>Schedule Pickup</h3>
+                <button id="scheduleClose" class="df-close">×</button>
+            </div>
+            <div class="df-body">
+                <label for="scheduleOrg">Choose Organization</label>
+                <select id="scheduleOrg" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px"></select>
+
+                <div style="display:flex;gap:8px;margin-top:12px">
+                    <div style="flex:1">
+                        <label for="pickupDate">Pickup Date</label>
+                        <input id="pickupDate" type="date" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px">
+                    </div>
+                    <div style="width:160px">
+                        <label for="pickupTime">Pickup Time</label>
+                        <input id="pickupTime" type="time" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px">
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;text-align:right">
+                    <button id="scheduleCancel" class="btn btn-secondary">Cancel</button>
+                    <button id="scheduleConfirm" class="btn btn-primary">Confirm Pickup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donation History Modal -->
+    <div id="historyModal" class="df-modal" aria-hidden="true">
+        <div class="df-card">
+            <div class="df-header">
+                <h3>Donation History</h3>
+                <button id="historyClose" class="df-close">×</button>
+            </div>
+            <div class="df-body">
+                <div id="historyList" style="display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+            /* Donation modals */
+        .df-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:2800; align-items:center; justify-content:center; padding:16px; }
+        .df-modal[aria-hidden="false"] { display:flex; }
+        .df-card { width:100%; max-width:720px; background:white; border-radius:12px; box-shadow:0 18px 60px rgba(0,0,0,0.12); overflow:hidden; display:flex; flex-direction:column }
+        .df-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:linear-gradient(90deg,#f7fff7,#eef6f0); }
+        .df-body { padding:12px 18px; overflow:auto; max-height:calc(90vh - 120px); }
+        /* prevent page scroll when modal open */
+        body.modal-open { overflow: hidden; }
+        .df-close { background:transparent;border:0;font-size:20px;cursor:pointer }
+
+        /* Button styles (consistent with other pages) */
+        .btn { padding:8px 12px; border-radius:8px; border:0; cursor:pointer; font-weight:700; font-size:0.95rem; }
+        .btn-primary { background:#2e7d32; color:#fff; border:1px solid rgba(0,0,0,0.06); box-shadow:0 6px 18px rgba(46,125,50,0.08); }
+        .btn-secondary { background:#ffffff; color:#333; border:1px solid #e6e6e6; }
+        .btn:focus { outline:2px solid rgba(46,125,50,0.12); }
+
+        /* Basket rows improved */
+        #basketItems .basket-row { display:flex;gap:12px;align-items:center;padding:14px;border-radius:10px;border:1px solid #eef6ef;background:#fff;margin-bottom:10px; justify-content:space-between }
+        #basketItems .basket-row .b-left { display:flex; gap:12px; align-items:center; flex:1 }
+        #basketItems .basket-row .b-icon { width:48px;height:48px;border-radius:10px;background:#f2fff2;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:18px }
+        #basketItems .basket-row .b-name { font-weight:700;color:#155724 }
+        #basketItems .basket-row .b-meta { font-size:0.95rem;color:#6b6b6b;margin-top:4px }
+        #basketItems .basket-row .b-remove { padding:6px 10px;border-radius:8px; font-weight:600; margin-left:12px }
+        /* Make remove button smaller and outline-style */
+        #basketItems .basket-row .b-remove.btn-secondary { background:transparent;border:1px solid #ddd;color:#444 }
+
+        /* Basket footer actions */
+        #basketItems + div { margin-top:8px }
+        @media (max-width:600px){ .df-card{ max-width:92%; } #basketItems .basket-row{ padding:12px } }
+    </style>
+
+    <script>
+        (function(){
+            // Donation basket runtime
+            let basket = JSON.parse(sessionStorage.getItem('nimfresh-basket')||'[]');
+
+            function saveBasket(){ sessionStorage.setItem('nimfresh-basket', JSON.stringify(basket)); }
+
+            function renderBasket(){
+                const wrap = document.getElementById('basketItems');
+                wrap.innerHTML = '';
+                if (!basket.length) { wrap.innerHTML = '<div style="color:#666">No items selected.</div>'; return; }
+                basket.forEach(it=>{
+                    const r = document.createElement('div'); r.className='basket-row';
+                    r.innerHTML = `<div class="b-left"><div class="b-icon"><i class="${it.icon}"></i></div><div style="flex:1"><div class="b-name">${it.name}</div><div class="b-meta">${it.quantity} • ${it.status||''}</div></div></div><div><button class="btn btn-secondary b-remove" data-id="${it.id}">Remove</button></div>`;
+                    wrap.appendChild(r);
+                });
+                // remove handlers
+                wrap.querySelectorAll('.b-remove').forEach(b=> b.addEventListener('click', ()=>{ basket = basket.filter(x=>String(x.id)!==String(b.getAttribute('data-id'))); saveBasket(); renderBasket(); showNotification('Removed from basket','info'); }));
+            }
+
+            // Open basket modal
+            function openBasket(){ document.body.classList.add('modal-open'); document.getElementById('donationBasketModal').setAttribute('aria-hidden','false'); renderBasket(); }
+            function closeBasket(){ document.getElementById('donationBasketModal').setAttribute('aria-hidden','true'); document.body.classList.remove('modal-open'); }
+
+            // Open schedule modal and populate organizations
+            function openSchedule(){
+                const sel = document.getElementById('scheduleOrg'); sel.innerHTML = '';
+                document.querySelectorAll('.organization-card').forEach(card=>{
+                    const name = card.querySelector('h3').textContent;
+                    const opt = document.createElement('option'); opt.value = name; opt.textContent = name; sel.appendChild(opt);
+                });
+                // If a default org was set (by Donate Now), preselect it
+                try{
+                    if (window._nimfresh_schedule_default_org){
+                        const def = window._nimfresh_schedule_default_org;
+                        const opt = Array.from(sel.options).find(o=>o.value===def);
+                        if (opt) sel.value = def;
+                        // clear default so it doesn't persist
+                        window._nimfresh_schedule_default_org = null;
+                    }
+                }catch(e){/* ignore */}
+                document.body.classList.add('modal-open'); document.getElementById('scheduleModal').setAttribute('aria-hidden','false');
+            }
+
+            function closeSchedule(){ document.getElementById('scheduleModal').setAttribute('aria-hidden','true'); document.body.classList.remove('modal-open'); }
+
+            // Open history modal
+            function openHistory(){ renderHistory(); document.body.classList.add('modal-open'); document.getElementById('historyModal').setAttribute('aria-hidden','false'); }
+            function closeHistory(){ document.getElementById('historyModal').setAttribute('aria-hidden','true'); document.body.classList.remove('modal-open'); }
+
+            // render donation history from localStorage nimfresh-donations
+            function renderHistory(){
+                const list = document.getElementById('historyList'); list.innerHTML = '';
+                const records = JSON.parse(localStorage.getItem('nimfresh-donations')||'[]');
+                if (!records.length) { list.innerHTML = '<div style="color:#666">No donations yet.</div>'; return; }
+                records.slice().reverse().forEach(rec=>{
+                    const el = document.createElement('div'); el.className='impact-card';
+                    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${rec.organization}</strong><div style="font-size:0.9rem;color:#666">${rec.items.length} items • ${rec.date}</div></div><div style="text-align:right">${rec.status}<div style="margin-top:6px"><button class="btn btn-secondary history-view" data-id="${rec.id}">View</button></div></div></div>`;
+                    list.appendChild(el);
+                });
+                list.querySelectorAll('.history-view').forEach(b=> b.addEventListener('click', function(){ const id=this.getAttribute('data-id'); const recs=JSON.parse(localStorage.getItem('nimfresh-donations')||'[]'); const r=recs.find(x=>String(x.id)===String(id)); if (r) alert(`Donation to ${r.organization}\nItems: ${r.items.map(i=>i.name).join(', ')}\nPickup: ${r.pickup}`); }));
+            }
+
+            // utility notification (reuse existing showNotification if available)
+            function showNotification(msg, type){ try{ if (typeof window.showNotification === 'function'){ window.showNotification(msg,type); return; } }catch(e){} alert(msg); }
+
+            // add item to basket
+            window.addToDonationBasket = function(item){
+                // avoid duplicates by id
+                if (basket.find(b=>String(b.id)===String(item.id))) { showNotification('Item already in basket','info'); openBasket(); return; }
+                basket.push(item); saveBasket(); showNotification('Added to basket','success'); openBasket();
+            }
+
+            // quick-add by category
+            function addCategoryToBasket(cat){
+                const items = Array.from(document.querySelectorAll('.food-item')).filter(fi=> fi.getAttribute('data-category')===cat);
+                items.forEach(fi=>{
+                    const name = fi.querySelector('.item-details h3').textContent;
+                    const qtyText = fi.querySelector('.item-details p:nth-of-type(2)').textContent || '';
+                    const iconEl = fi.querySelector('.item-image i');
+                    const icon = iconEl ? iconEl.className : 'fas fa-cube';
+                    const id = fi.getAttribute('data-item-id') || Date.now()+Math.random();
+                    const it = { id, name, icon, quantity: (qtyText.match(/Quantity:\s*([^•]+)/)||[])[1] || '', status: fi.querySelector('.item-status') ? fi.querySelector('.item-status').textContent : '' };
+                    if (!basket.find(b=>String(b.id)===String(it.id))) basket.push(it);
+                });
+                saveBasket(); openBasket(); showNotification('Added category items to basket','success');
+            }
+
+            // schedule confirm
+            document.getElementById('scheduleConfirm').addEventListener('click', function(){
+                const org = document.getElementById('scheduleOrg').value;
+                const date = document.getElementById('pickupDate').value;
+                const time = document.getElementById('pickupTime').value;
+                if (!org || !date || !time){ showNotification('Please choose organization, date and time','error'); return; }
+                if (!basket.length){ showNotification('No items in basket','error'); return; }
+                const recs = JSON.parse(localStorage.getItem('nimfresh-donations')||'[]');
+                const rec = { id: Date.now(), organization: org, items: basket.slice(), date: new Date().toLocaleString(), pickup: `${date} ${time}`, status: 'Scheduled' };
+                recs.push(rec); localStorage.setItem('nimfresh-donations', JSON.stringify(recs));
+                // clear basket
+                basket = []; saveBasket(); renderBasket(); closeSchedule(); closeBasket(); showNotification('Pickup scheduled — thank you!', 'success');
+            });
+
+            // wire UI buttons
+            document.getElementById('basketClose').addEventListener('click', closeBasket);
+            document.getElementById('basketClear').addEventListener('click', function(){ basket=[]; saveBasket(); renderBasket(); showNotification('Basket cleared','info'); });
+            document.getElementById('basketSchedule').addEventListener('click', function(){ closeBasket(); openSchedule(); });
+            document.getElementById('scheduleClose').addEventListener('click', closeSchedule);
+            document.getElementById('scheduleCancel').addEventListener('click', closeSchedule);
+            document.getElementById('historyClose').addEventListener('click', closeHistory);
+
+            // wire donate buttons on page
+            document.querySelectorAll('.donate-btn').forEach(btn => btn.addEventListener('click', function(){
+                const name = this.getAttribute('data-item');
+                const container = this.closest('.food-item');
+                const iconEl = container.querySelector('.item-image i');
+                const icon = iconEl ? iconEl.className : 'fas fa-cube';
+                const qtyText = container.querySelector('.item-details p:nth-of-type(2)').textContent || '';
+                const qty = (qtyText.match(/Quantity:\s*([^•]+)/)||[])[1] || '';
+                const it = { id: Date.now()+Math.random(), name, icon, quantity: qty, status: container.querySelector('.item-status') ? container.querySelector('.item-status').textContent : '' };
+                window.addToDonationBasket(it);
+            }));
+
+            // wire quick actions: update filter dropdown and show filtered items (don't auto-add to basket)
+            function applyDonateFilter(filterKey){
+                try{
+                    filterDonationItems(filterKey);
+                    // update legacy button active state
+                    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+                    const legacy = document.querySelector(`.filter-btn[data-filter="${filterKey}"]`);
+                    if (legacy) legacy.classList.add('active');
+                    // update dropdown label + mark active option
+                    const donateToggle = document.getElementById('donateFilterToggle');
+                    const donateMenu = document.getElementById('donateFilterMenu');
+                    if (donateMenu && donateToggle){
+                        const opts = Array.from(donateMenu.querySelectorAll('.filter-option'));
+                        opts.forEach(o=>o.classList.toggle('active', o.getAttribute('data-filter')===filterKey));
+                        const sel = donateMenu.querySelector(`.filter-option[data-filter="${filterKey}"]`);
+                        const labelEl = donateToggle.querySelector('.filter-toggle-label');
+                        if (labelEl && sel) labelEl.textContent = sel.textContent;
+                        // ensure menu closed
+                        donateMenu.setAttribute('aria-hidden','true');
+                        donateToggle.setAttribute('aria-expanded','false');
+                    }
+                }catch(e){ console.error(e); }
+            }
+
+            document.getElementById('donate-expiring').addEventListener('click', function(e){ e.preventDefault(); applyDonateFilter('expiring'); });
+            document.getElementById('donate-surplus').addEventListener('click', function(e){ e.preventDefault(); applyDonateFilter('surplus'); });
+            document.getElementById('donation-history').addEventListener('click', function(e){ e.preventDefault(); openHistory(); });
+            // Schedule Pickup quick-action: open schedule modal
+            const schedBtn = document.getElementById('schedule-pickup');
+            if (schedBtn) {
+                schedBtn.addEventListener('click', function(e){ e.preventDefault(); openSchedule(); });
+            }
+
+            // initialize basket UI if present
+            document.addEventListener('DOMContentLoaded', renderBasket);
+        })();
+    </script>
+
+    <style>
+        /* Additional styles for donate page */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.fresh { border-left: 4px solid var(--fresh); }
+        .stat-card.warning { border-left: 4px solid var(--warning); }
+        .stat-card.danger { border-left: 4px solid var(--danger); }
+        .stat-card.sensor { border-left: 4px solid #2196f3; }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .stat-card.fresh .stat-icon { background: var(--fresh); }
+        .stat-card.warning .stat-icon { background: var(--warning); }
+        .stat-card.danger .stat-icon { background: var(--danger); }
+        .stat-card.sensor .stat-icon { background: #2196f3; }
+
+        .stat-info h3 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .sensor-status-small {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(33, 150, 243, 0.1);
+            color: #2196f3;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .stat-wave {
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 50%;
+        }
+
+        .organization-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .organization-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .organization-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .org-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .org-details {
+            flex: 1;
+        }
+
+        .org-details h3 {
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .org-address, .org-hours {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .org-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .org-rating i {
+            color: #ffc107;
+        }
+
+        .donate-now-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .donate-now-btn:hover {
+            background: var(--dark);
+            transform: scale(1.05);
+        }
+
+        .impact-stories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .impact-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .impact-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .impact-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .impact-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .impact-title h3 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .impact-date {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .impact-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .impact-stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .impact-stats .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .donate-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .donate-btn:hover {
+            background: var(--dark);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .organization-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .impact-stories {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+
+</html>
